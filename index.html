@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>告警归因台 · 依赖图 × 抵达顺序</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>告警归因台</h1>
+    <p class="sub">服务依赖图 × 告警抵达顺序 · 零依赖单机版</p>
+  </div>
+
+  <div class="stats">
+    <span class="stat">活动告警 <b id="statAlerts">0</b></span>
+    <span class="stat">开放事件 <b id="statIncidents">0</b></span>
+    <span class="stat">已发通知 <b id="statNotifs">0</b></span>
+  </div>
+
+  <div class="clock">
+    <span class="tick">⏱ tick <b id="tick">0</b></span>
+    <button id="adv1" title="推进 1 个时间片">+1 tick</button>
+    <button id="adv3" title="推进 3 个时间片">+3 tick</button>
+    <label class="auto"><input type="checkbox" id="auto"> 自动走表</label>
+  </div>
+
+  <div class="cfg">
+    <label>关联窗口 <input id="cfgWindow" type="number" min="1" max="30" value="6"></label>
+    <label>静默确认 <input id="cfgQuiet" type="number" min="1" max="30" value="3"></label>
+    <button id="reset" class="ghost">重置</button>
+  </div>
+</header>
+
+<main>
+  <section class="panel topo-panel">
+    <h2>服务拓扑 <span class="hint">箭头指向被依赖的上游 · 点击节点选中</span></h2>
+    <svg id="topo" viewBox="0 0 1020 620" role="img" aria-label="服务依赖拓扑图"></svg>
+    <div class="legend">
+      <span><i class="dot c-crit"></i>✖ 告警中</span>
+      <span><i class="dot c-warn"></i>⚠ 受影响（事件成员）</span>
+      <span><i class="dot c-good"></i>✓ 正常</span>
+      <span>👑 根因（“暂定”可随上游证据上溯）</span>
+      <span><i class="edge-demo"></i>依赖方向：下游 → 上游</span>
+    </div>
+  </section>
+
+  <section class="panel inc-panel">
+    <h2>事件 <span class="hint" id="incCount"></span></h2>
+    <div id="incidents" class="scroll"></div>
+  </section>
+
+  <section class="panel notif-panel">
+    <h2>通知出口 <span class="hint">确认需静默期 · 变更即时推送</span></h2>
+    <div id="notifications" class="scroll"></div>
+  </section>
+
+  <section class="panel log-panel">
+    <h2>归因日志 <span class="hint">每一步合并 / 不合并的理由</span></h2>
+    <div id="log" class="scroll"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="inject">
+    <select id="svcSelect" title="选择要操作的服务"></select>
+    <input id="msgInput" type="text">
+    <button id="btnInject" class="primary">⚠ 注入告警</button>
+    <button id="btnResolve">✔ 解除该服务故障</button>
+    <button id="btnResolveAll" class="ghost">全部解除</button>
+  </div>
+  <div class="scenarios">
+    <span>演示场景：</span>
+    <button data-scn="1">① 下游先报 → 归属变更</button>
+    <button data-scn="2">② 同机房双故障 → 不合并</button>
+    <button data-scn="3">③ 级联风暴 → 单事件</button>
+  </div>
+</footer>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
